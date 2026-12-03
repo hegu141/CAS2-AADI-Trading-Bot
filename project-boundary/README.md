@@ -7,4 +7,4 @@ This folder captures the current project framing for our trading agent, from its
 - [Decision](01_decision.md)
 - [Knowledge and data](02_knowledge-data.md)
 - [Memory and context](03_context_memory.md)
-- [Evaluation](04_evaluation.md)
+- [Evaluation](05_evaluation.md)
