@@ -1,7 +1,5 @@
 # Memory & Context beim Trading-Bot
 
-Teil 3 erklärt, was der Bot während einer Handelsentscheidung im Blick behält, was er später noch wissen soll und welche Informationen das Sprachmodell dafür erhält. Am Beispiel einer offenen Kauforder lässt sich zeigen, welche Angaben zwischen zwei Abfragen veralten und welche als Begründung im Journal nützlich bleiben.
-
 ## 1. Was muss der Bot innerhalb einer Aufgabe behalten?
 
 Im Kurzzeitgedächtnis hält der Bot den Stand der laufenden Entscheidung fest. Dazu gehören das Wertpapier, das Signal, der letzte abgefragte Kurs samt Zeitstempel, die Depotposition und der Status bereits erteilter Orders.
