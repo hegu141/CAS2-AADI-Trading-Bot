@@ -4,7 +4,7 @@
 
 **Frage 1:** Welche eine Entscheidung trifft der Agent? Schreibt sie als Frage auf, die feste Antworten hat.
 
-Welche Handelsaktion soll der Trading-Agent selbstständig nach dem ausführlichen Analysieren einer Aktie durchführen: Kaufen, verkaufen, halten oder weiter beobachten?
+Welche Handelsaktion soll der Trading-Agent selbstständig nach dem ausführlichen Analysieren einer Aktie (S&P 500 sowie SMI) durchführen: Kaufen, verkaufen, halten oder weiter beobachten?
 
 
 **Frage 2:** Zwischen welchen Handlungen wählt er? Zählt alle auf. Es sollten zwei bis fünf sein.
@@ -37,5 +37,5 @@ Welche Handelsaktion soll der Trading-Agent selbstständig nach dem ausführlich
 - Wie sich das allgemeine Marktumfeld verändert
 - Unerwartete Ereignisse (z.B. Betriebsergebnisse, politische Entscheidungen oder auch Skandale)
 - Wie Nachrichten / Medien den Kurs einer Aktie nachhaltig beeinflussen
-- Ob die erhaltenen Daten fehlerhaft oder verzögert/veraltet sind
+- Ob die erhaltenen Daten fehlerhaft oder verzögert/veraltet sind → Quellen checken (Fake-News etc.)
 
