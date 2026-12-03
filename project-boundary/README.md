@@ -1,0 +1,10 @@
+# Project Boundary
+
+This folder captures the current project framing for our trading agent, from its trading decisions and information sources to its memory design and evaluation.
+
+## Documents
+
+- [Decision](01_decision.md)
+- [Knowledge and data](02_knowledge-data.md)
+- [Memory and context](03_context_memory.md)
+- [Evaluation](04_evaluation.md)
