@@ -28,7 +28,8 @@ flowchart TD
 
 ### 1. Was löst den Bot aus?
 
-Für die Demo startet die Gruppe einen Durchlauf mit einem Wertpapier und einem Analysezeitpunkt. Ein späterer Zeitplan kann denselben Ablauf aufrufen. Pro Durchlauf verwendet der Bot nur Informationen, die bis zu diesem Zeitpunkt vorlagen.
+Informationen abruf permanennt
+Trading Trigger -> Automatischer Trigger jeweils vor Börsenstart (US / China / Asia / EU)
 
 ### 2. Was beurteilt das Sprachmodell?
 
