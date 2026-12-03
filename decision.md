@@ -1,9 +1,11 @@
 
 # Projektarbeit: Trading Agent - Teil 1: Decision
 
+
 **Frage 1:** Welche eine Entscheidung trifft der Agent? Schreibt sie als Frage auf, die feste Antworten hat.
 
 Welche Handelsaktion soll der Trading-Agent selbstständig nach dem ausführlichen Analysieren einer Aktie durchführen: Kaufen, verkaufen, halten oder weiter beobachten?
+
 
 **Frage 2:** Zwischen welchen Handlungen wählt er? Zählt alle auf. Es sollten zwei bis fünf sein.
 
@@ -14,6 +16,7 @@ Welche Handelsaktion soll der Trading-Agent selbstständig nach dem ausführlich
 3. Bestehende Aktie unverändert halten
 
 4. Aktie beobachten und auf einen besseren Einstiegspunkt warten → keine Aktion durchführen
+
 
 **Frage 3:** Was kostet eine falsche Entscheidung? Gebt jedem möglichen Fehler eine grobe Zahl, zum Beispiel in Franken, in Stunden oder in Punkten von 1 bis 10.
 
@@ -26,6 +29,7 @@ Welche Handelsaktion soll der Trading-Agent selbstständig nach dem ausführlich
 | Aktie mit erhöhtem Risiko kaufen (Guardrails) | CHF 500 Verlust |
 
 *Annahme Demo-Trading-Konto mit CHF 10'000 Kapital. Die Zahlen sind Schätzwerte pro Fehlentscheidung.*
+
 
 **Frage 4:** Was weiss der Agent im Moment der Entscheidung nicht sicher?
 
