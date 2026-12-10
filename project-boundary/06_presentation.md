@@ -6,6 +6,8 @@
 - **Kaufen** oder nachkaufen, **verkaufen** (ganz oder teilweise), **halten** bei bestehender Position oder **beobachten** ohne Position.
 - Handel ausschliesslich im **Demokonto mit CHF 10’000 Startkapital**.
 - **Fehlerbeispiel**: Der Bot kauft, obwohl Beobachten die bessere Wahl gewesen wäre. Der Kurs fällt. Geschätzter Verlust im Demo-Szenario: **CHF 500**.
+- **Risikomanagement**: (Guardrails): Der Bot darf nicht jede Handelsentscheidung ungeprüft ausführen. Es gelten definierte Risikolimits, beispielsweise maximale Positionsgrösse und verfügbares Kapital.
+- **Nachvollziehbarkeit**: Jede Entscheidung muss mit einer kurzen Begründung dokumentiert werden.
 
 ## 2. Daten und Belege
 
@@ -18,12 +20,17 @@
   - `retrieve_evidence("AAPL", "2025-03-10T09:00:00-04:00")` 
   - liefert zum Beispiel 
   - `{"id": "meldung_01", "text": "Das Unternehmen senkt die Umsatzprognose.", "source": "Demo-Feed", "published_at": "2025-03-10T08:30:00-04:00"}`.
+- **Datenqualität**: Prüfung auf fehlende, veraltete oder widersprüchliche Daten.
+- **Aktualität**: Kursdaten und Nachrichten müssen einen Zeitstempel besitzen. Der Bot muss wissen, ob der Markt gerade geöffnet oder geschlossen ist.
+- **Quellenvalidierung**: Nachrichten sollen möglichst aus nachvollziehbaren Quellen stammen. Veröffentlichungszeitpunkt und Quelle müssen bei der Analyse berücksichtigt werden.
 
 ## 3. Gedächtnis und Kontext
 
 - **Laufende Analyse:** Signal, Kurs mit Zeitstempel, Bestand und offene Orders. Veränderliche Daten werden für den nächsten Entscheid erneut abgefragt.
 - **SQLite-Handelsjournal:** Jede Entscheidung mit Begründung speichern, bei Orders zusätzlich Status und später den Ausführungskurs.
 - **Im Modellkontext:** Handelsauftrag, Risikolimits und relevante Belege. Zugangsdaten bleiben beim angebundenen Tool.
+- **Vermeidung von Doppelorders**: Bereits offene Orders müssen berücksichtigt werden, damit der Bot nicht aufgrund desselben Signals mehrfach kauft oder verkauft.
+- **Entscheidungshistorie**: Frühere Entscheidungen sollen später ausgewertet werden können, um die Qualität der Handelsstrategie zu beurteilen.
 
 ## 4. Architektur und Risikoregeln
 
