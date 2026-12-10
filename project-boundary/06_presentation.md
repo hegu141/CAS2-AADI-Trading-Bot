@@ -42,8 +42,13 @@
   - **Reason**: Das Modell beurteilt die Meldungen positiv. Die Handelsregel sieht einen Nachkauf vor, die Orderprüfung erkennt den bestehenden Auftrag.
   - **Act**: Der Bot wählt **Halten** und lässt die bestehende Kauforder weiterlaufen.
   - **Observe**: Der Bot protokolliert die Entscheidung und den offenen Orderstatus. Erst nach bestätigter vollständiger Ausführung steigt der Bestand auf 15 Stück.
-- Agentic:
+- Agentic?:
   - **Trigger** anstatt fixe Zeitpunkte, reagieren auf Datenfeeds?
+- Orchestrator-Worker Architektur?
+  - pro Titel ein Worker
+  - Orchestrator wählt aus für welche Titel der Worker gestartet wird
+  - Titel spezifischer Kontext
+  - atomic and consistent data access (handelsjournal)
 
 ## 5. Workflow, Start und Evaluation
 
@@ -56,7 +61,7 @@
     - News RAG: Meldung um 08:30 Uhr lautet: «Das Unternehmen senkt die Umsatzprognose.»
   - **Möglicher Entscheid des Bots**: Modell schätzt tiefere Prognose als negativ ein. Bei negativer Einschätzung und bestehender Position sieht die Regel einen **Verkauf** vor, sofern die Orderprüfungen ihn zulassen. Bei unklarer Einschätzung würde der Bot **Halten** wählen.
   - **Referenz für die Auswertung**: Nach fünf Handelstagen liegt der Kurs bei 180 USD. Bei angenommenen Verkaufskosten von 1 % wäre **Verkaufen** in diesem Beispiel besser gewesen als **Halten**. Den späteren Kurs kennt nur die Auswertung.
-- **Kennzahl und Baseline**: Geschätzte Fehlerkosten in CHF pro 100 Entscheidungen. Vergleich mit Kaufen und Halten derselben Titel im gleichen Testzeitraum.
+- **Kennzahl und Baseline**: Geschätzte Fehlerkosten in CHF pro 100 Entscheidungen. Vergleich mit **Kaufen** und **Halten** derselben Titel im gleichen Testzeitraum.
 
 ## 6. Feedback und offene Fragen
 
