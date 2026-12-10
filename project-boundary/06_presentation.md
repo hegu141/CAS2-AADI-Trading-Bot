@@ -27,31 +27,31 @@
 
 ## 4. Architektur und Risikoregeln
 
-- Das **Sprachmodell** bewertet die Belege als positiv, neutral, negativ oder unklar. Das **Programm** leitet daraus und aus dem Depotbestand die Aktion ab und prüft Datenaktualität, Ordergrösse, Risikolimits, Guthaben oder verfügbare Stückzahl sowie offene Orders zum selben Signal.
-- **Perceive** · Der Bot lädt Kurs und Meldungen. Das Demokonto meldet 10 Aktien im Depot und eine offene Kauforder für weitere 5 zum selben Signal.
-- **Reason** · Das Modell beurteilt die Meldungen positiv. Die Handelsregel sieht einen Nachkauf vor, die Orderprüfung erkennt den bestehenden Auftrag.
-- **Act** · Der Bot wählt **Halten** und lässt die bestehende Kauforder weiterlaufen.
-- **Observe** · Der Bot protokolliert die Entscheidung und den offenen Orderstatus. Erst nach bestätigter vollständiger Ausführung steigt der Bestand auf 15 Stück.
+- **Sprachmodell** bewertet den Input als **positiv**, **neutral**, **negativ** oder **unklar**. Der **Code** leitet daraus und aus dem Depotbestand (Regeln) die Aktion ab 
+- Regeln prüfen Datenaktualität, Ordergrösse, Risikolimits, Guthaben oder verfügbare Stückzahl sowie offene Orders zum selben Signal/Input.
+- **Trigger** 30 Minuten vor Börseneröffnung in Newyork
+- **Perceive** Der Bot lädt Kurs und Meldungen pro Titel. Das Demokonto meldet 10 Aktien im Depot und eine offene Kauforder für weitere 5 zum selben Signal.
+- **Reason** Das Modell beurteilt die Meldungen positiv. Die Handelsregel sieht einen Nachkauf vor, die Orderprüfung erkennt den bestehenden Auftrag.
+- **Act** Der Bot wählt **Halten** und lässt die bestehende Kauforder weiterlaufen.
+- **Observe** Der Bot protokolliert die Entscheidung und den offenen Orderstatus. Erst nach bestätigter vollständiger Ausführung steigt der Bestand auf 15 Stück.
 
 ## 5. Workflow, Start und Evaluation
 
-- **Workflow mit Sprachmodell** · Das Programm steuert den festen Ablauf und die Demoorders. Das Modell bewertet die Belege.
-- **Trigger** · Ein Zeitplan startet den Workflow automatisch vor der Börseneröffnung des jeweiligen Handelsplatzes.
-- **Testfall (fiktiv)** · AAPL, NASDAQ, 10. März 2025, 09:00 Uhr New York.
-  - **Eingabe zum Entscheidungszeitpunkt** · Letzter verfügbarer Kurs 200 USD, 10 Stück im Depot, CHF 7’000 Guthaben, keine offenen Orders. Die Meldung um 08:30 Uhr lautet: «Das Unternehmen senkt die Umsatzprognose.»
-  - **Möglicher Entscheid des Bots** · Das Modell kann die tiefere Prognose als negativ einstufen. Bei negativer Einschätzung und bestehender Position sieht die Regel einen **Verkauf** vor, sofern die Orderprüfungen ihn zulassen. Bei unklarer Einschätzung würde der Bot **Halten** wählen.
+- **Workflow mit Sprachmodell** · Der Code steuert den festen Ablauf und die Demoorders. Das Modell bewertet die Belege.
+- **Trigger** · Ein Zeitpunkt startet den Workflow automatisch. z.B vor der Börseneröffnung der jeweiligen Börse.
+- **Testfall** · AAPL, NASDAQ, 10. März 2025, 09:00 Uhr New York.
+  - **Eingabe zum Entscheidungszeitpunkt** · 
+    - Alpha Vantage: Kurs 200 USD, 
+    - Handelsjournal: 10 Stück im Depot, 7k Guthaben, keine offenen Orders. 
+    - News RAG: Meldung um 08:30 Uhr lautet: «Das Unternehmen senkt die Umsatzprognose.»
+  - **Möglicher Entscheid des Bots** · Modell schätzt tiefere Prognose als negativ ein. Bei negativer Einschätzung und bestehender Position sieht die Regel einen **Verkauf** vor, sofern die Orderprüfungen ihn zulassen. Bei unklarer Einschätzung würde der Bot **Halten** wählen.
   - **Referenz für die Auswertung** · Nach fünf Handelstagen liegt der Kurs bei 180 USD. Bei angenommenen Verkaufskosten von 1 % wäre **Verkaufen** in diesem Beispiel besser gewesen als **Halten**. Den späteren Kurs kennt nur die Auswertung.
 - **Kennzahl und Baseline** · Geschätzte Fehlerkosten in CHF pro 100 Entscheidungen. Vergleich mit Kaufen und Halten derselben Titel im gleichen Testzeitraum.
 
-## 6. Offen für den Prototyp
+## 6. Feedback und offene Fragen
 
-- Demobroker oder Simulator wählen, Datenabdeckung für die Pilottitel prüfen und die USD/CHF-Umrechnung festlegen.
-- Konkrete Risikolimits und Regeln für Ordergrössen definieren.
+- Börse und Titel festlegen
+- Datenfeeds eingrenzen > eine Kurs- und Newsquelle für Pilot
+- Demobroker oder Simulator wählen, Datenabdeckung für die Titel prüfen
+- Konkrete Risikolimits und Regeln für Ordergrössen definieren. (Entscheidungsschwellen definieren)
 
-## 7. Konsequenzen aus dem Feedback
-
-- **Pilot eingrenzen:** Vorschlag für Tag 9 sind fünf S&P-500-Titel, eine Kursquelle und eine Nachrichtenquelle. SMI und Zusatzsignale folgen nach dem Pilot.
-- **Umsetzung festlegen:** Aktueller Kurs und Depotzustand, feste Orderprüfungen und ein SQLite-Journal sind der vorgeschlagene Kern. Diesen Umfang in Memory und Architektur verbindlich dokumentieren.
-- **Entscheidungsschwellen aus Fehlerkosten ableiten.** Das Modell liefert weiterhin Kategorien. Falls später Wahrscheinlichkeiten verwendet werden, prüfen wir ihre Kalibrierung an historischen Fällen.
-
-[Feedback und Arbeitsstand für Tag 9](07_feedback.md)
