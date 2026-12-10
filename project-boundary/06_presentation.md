@@ -35,6 +35,8 @@
   - **Reason**: Das Modell beurteilt die Meldungen positiv. Die Handelsregel sieht einen Nachkauf vor, die Orderprüfung erkennt den bestehenden Auftrag.
   - **Act**: Der Bot wählt **Halten** und lässt die bestehende Kauforder weiterlaufen.
   - **Observe**: Der Bot protokolliert die Entscheidung und den offenen Orderstatus. Erst nach bestätigter vollständiger Ausführung steigt der Bestand auf 15 Stück.
+- Agentic:
+  - **Trigger** anstatt fixe Zeitpunkte, reagieren auf Datenfeeds?
 
 ## 5. Workflow, Start und Evaluation
 
