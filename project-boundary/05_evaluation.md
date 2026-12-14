@@ -6,6 +6,45 @@
 3. HOLD: Bestehende Aktie unverändert halten
 4. NONE: Aktie beobachten und auf einen besseren Einstiegspunkt warten → keine Aktion durchführen
 
+## Testaktien
+Für die Evaluation beschränken wir uns auf fünf Unternehmen aus dem S&P 500. Die Auswahl deckt unterschiedliche Branchen und wirtschaftliche Einflussfaktoren ab.
+
+Ticker
+
+Unternehmen
+
+Branche
+
+NVDA
+
+NVIDIA
+
+Technologie / Halbleiter
+
+JPM
+
+JPMorgan Chase
+
+Finanzdienstleistungen
+
+JNJ
+
+Johnson & Johnson
+
+Gesundheitswesen
+
+XOM
+
+Exxon Mobil
+
+Energie
+
+WMT
+
+Walmart
+
+Konsumgüter / Einzelhandel
+
 ## Goldcases
 ### Case 1
 - Eingabe: Globale Pandemie bricht jetzt aus
