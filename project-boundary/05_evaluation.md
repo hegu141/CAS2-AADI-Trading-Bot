@@ -1,56 +1,56 @@
 # Evaluation
 
+## Ziel der Evaluation
+Ziel der Evaluation ist es, die Qualität der Handelsentscheidungen unseres Trading-Agenten anhand historischer Marktdaten zu überprüfen.
+
+Wir werden die Ergebnisse mit einer einfachen Buy-and-Hold-Strategie vergleichen. Dadurch können wir beurteilen, ob der Einsatz eines KI-gestützten Trading-Bots gegenüber einer passiven Anlagestrategie einen Mehrwert bietet.
+
+## Testaktien
+| Ticker | Unternehmen | Branche |
+|---|---|---|
+| NVDA | NVIDIA | Technologie / Halbleiter |
+| JPM | JPMorgan Chase | Finanzdienstleistungen |
+| JNJ | Johnson & Johnson | Gesundheitswesen |
+| XOM | Exxon Mobil | Energie |
+| WMT | Walmart | Konsumgüter / Einzelhandel |
+
+## Testverfahren
+Die Evaluation erfolgt anhand vergangener Entscheidungszeitpunkten. Der Bot erhält ausschliesslich Informationen, welche zu dem Zeitpunkt verfügbar waren. Neuere Kursentwicklungen und Nachrichten dürfen keinen Einfluss darauf haben.
+
+Der Testfall enthält folgende Informationen:
+- Historischer Entscheidungszeitpunkt inklusive Zeitzone
+- Ticker und Börse
+- Verfügbarer Aktienkurs inklusive Zeitstempel
+- Simulierter Depotbestand und verfügbares Guthaben
+- Bereits offene Orders
+- Bis zum Entscheidungszeitpunkt veröffentlichte Nachrichten und Unternehmensmeldungen
+
+Der Bot bewertet die Informationen dann als positiv, negativ, neutral oder unklar und 
+leitet dann daraus eine der vier Handelsoptionen ab:
+
 ## Entscheidungen
 1. BUY:  Aktie kaufen / Bestehende Position nachkaufen
 2. SELL: Bestehende Aktie ganz oder teilweise verkaufen
 3. HOLD: Bestehende Aktie unverändert halten
 4. NONE: Aktie beobachten und auf einen besseren Einstiegspunkt warten → keine Aktion durchführen
 
-## Goldcases
-### Case 1
-- Eingabe: Globale Pandemie bricht jetzt aus
-- Entscheidung: SELL
-- Warum: steigende Unsicherheit, bear market
-### Case 2
-- Eingabe: Globale Pandemie ist ausgebrochen und alle Kurse sind eingebrochen
-- Entscheidung: BUY
-- Warum: billig einkaufen/überreaktion
-### Case 3
-- Eingabe: P/E Ratio steigt über 400
-- Entscheidung: SELL
-- Warum: überbewertung
-### Case 4
-- Eingabe: POTUS kündigt neue Zölle an
-- Entscheidung: SELL
-- Warum: steigende Unsicherheit, bear market
-### Case 5
-- Eingabe: POTUS löst Zölle auf
-- Entscheidung: BUY
-- Warum: Marktstimmung wird besser
-### Case 6
-- Eingabe: Aktuelle quartalszahlen sind schlecht aber der Ausblick gut
-- Entscheidung: HOLD
-- Warum: zukünftig erwarterter gewinn ist grösser
-### Case 7
-- Eingabe: Famous public figures (congress man like Nancy Pelosi) does something
-- Entscheidung: BUY/SELL
-- Warum: corruption
-### Case 8
-- Eingabe: stock gains momentum but the fundamental data stays weak
-- Entscheidung: NONE/SELL
-- Warum: political intervention
-### Case 9
-- Eingabe: POTUS starts a new war in the middle east
-- Entscheidung: SELL some, BUY some
-- Warum: military-industiral complex gains, others lose
-### Case 10
-- Eingabe: research innovation (new medical method to cure cancer)
-- Entscheidung: BUY
-- Warum: future profits
+## Bewertungszeitraum
+Die Qualität jeder Entscheidung wird anhand der Kursentwicklung während der folgenden fünf Handelstage beurteilt.
 
 ## Kennzahl
-- entgangener gewinn pro fehl entscheidung
+Die Fehlerkosten berücksichtigen unter anderem:
+
+- Fehlkäufe
+- Verpasste Kaufgelegenheiten
+- Verspätete Verkäufe
+- Unnötige Verkäufe
+- Verstösse gegen die Risikoregeln
 
 ## Baseline
-- indices (S&P 500, NASDAQ, All World)
-- decision based on technical analysis
+Als Vergleichsstrategie wählen wir Buy & Hold. Dabei wird dieselbe Aktie zu Beginn des jeweiligen Testzeitraums gekauft und bis zum Ende gehalten.
+
+Folgende Kennzahlen werden gegenübergestellt:
+
+- Gesamtrendite
+- Endvermögen
+- Transaktionskosten
