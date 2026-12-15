@@ -1,93 +1,42 @@
 # Teil 4 · Architektur des Trading-Bots
 
-Der Bot beurteilt eine Aktie aus dem S&P 500 oder dem SMI und wählt **Kaufen, Verkaufen, Halten oder Beobachten**. Die Ausführung erfolgt im Demokonto mit CHF 10’000 Startkapital. Das Sprachmodell ordnet die verfügbaren Belege ein. Eine Regel im Programm übersetzt diese Einschätzung zusammen mit dem Depotbestand in eine zulässige Aktion.
+## Umfang des PoC
 
-Grundlage sind eure drei Abschnitte *Decision*, *Knowledge and Data* und *Memory & Context*. Manueller Start, Modellformat, Handelsregel und Schnittstellen zum Demokonto sind Vorschläge für Teil 4.
+Der PoC verarbeitet pro Lauf einen der fünf US-Titel aus der Evaluation. Die Liste umfasst NVIDIA (`NVDA`), JPMorgan Chase (`JPM`), Johnson & Johnson (`JNJ`), Exxon Mobil (`XOM`) und Walmart (`WMT`). Im Kursadapter gilt die Börsenzuordnung zum jeweiligen Datum. Walmart wechselte am 9. Dezember 2025 von der NYSE an die Nasdaq. [Testaktien](05_evaluation.md#testaktien), [Walmart-Geschäftsbericht](https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/wmt-20260131.htm)
 
-## Ablauf vom Auslöser bis zum Journal
+Der Lauf startet im PoC manuell für einen Ticker. Er lädt den letzten verfügbaren Alpha-Vantage-Kurs, den Depotbestand mit freiem Guthaben, offene Orders und kurze Belege aus einem Nachrichtenfeed. Die Ausführung erfolgt im Demokonto. Ein SQLite-Journal speichert Aktion, Begründung und Orderstatus.
 
-```mermaid
-flowchart TD
-    A["Aktie und Analysezeitpunkt wählen"] --> B["Kurs via Alpha Vantage, Bestand und Orders via Demokonto"]
-    N["Nachrichten und Unternehmensberichte"] --> R["RAG: passende Textstellen mit Datum und Quelle"]
-    R --> C
-    B --> P{"Depotbestand bekannt?"}
-    P -->|Nein| X["Technisch abbrechen und Grund protokollieren"]
-    P -->|Ja| C["Analysekontext zusammenstellen"]
-    Q["Bei Bedarf: frühere Entscheidungen aus dem Journal"] --> C
-    C --> D["Sprachmodell bewertet die Beleglage"]
-    D --> E{"Daten und Modellausgabe verwendbar?"}
-    E -->|Ja| F["Handelsregel auf Einschätzung und Bestand anwenden"]
-    E -->|Nein| H["Halten oder beobachten, Grund vermerken"]
-    F --> G{"Order vorgesehen und zulässig?"}
-    G -->|Ja| I["Orderabsicht speichern und Demoorder übermitteln"]
-    G -->|Nein| H
-    I --> J["Aktion, Begründung und Status protokollieren"]
-    H --> J
-```
+## Workflow mit Sprachmodell
 
-### 1. Was löst den Bot aus?
+![Workflow vom Datenabruf über die Bewertung und Orderprüfung bis zum SQLite-Journal. Bei unbekanntem Depotbestand wird der Abbruch protokolliert.](workflow.png)
 
-Informationen abruf permanennt
-Trading Trigger -> Automatischer Trigger jeweils vor Börsenstart (US / China / Asia / EU)
-
-### 2. Was beurteilt das Sprachmodell?
-
-Bei einem US-Firmennamen löst das Programm den Ticker mit `search_company(query)` über SEC EDGAR auf. Für SMI-Aktien startet die Demo mit einer gepflegten Zuordnung von Name, Ticker und Börse (Vorschlag). Das Programm holt den Kurs über Alpha Vantage und den Depotbestand samt offenen Orders aus dem Demokonto. Wenn eine Nachricht für den Fall relevant ist, erhält das Modell den passenden Textausschnitt mit Quelle und Veröffentlichungszeit. Frühere Entscheidungen kann es aus dem Journal als Kontext erhalten. Vor jeder neuen Order fragt das Programm den aktuellen Brokerstatus erneut ab.
-
-Das Modell stuft die Beleglage als positiv, neutral, negativ oder unklar ein und nennt den Grund. Beispiel für eine strukturierte Ausgabe bei widersprüchlichen Meldungen:
-
-```json
-{
-  "einschaetzung": "unklar",
-  "begruendung": "Die beiden Meldungen widersprechen sich bei der Umsatzprognose.",
-  "beleg_ids": ["meldung_01", "meldung_02"]
-}
-```
-
-Das Programm prüft, ob der Wert zulässig ist und ob die genannten Belege im bereitgestellten Kontext vorkommen. Im Backtest stammen Kurs und verfügbare Meldungen vom simulierten Analysezeitpunkt. Für Congress Trades zählt der Zeitpunkt der öffentlichen Meldung.
-
-### 3. Welche Regel entscheidet?
-
-**Vorschlag für den Prototyp:** Das Programm bestimmt zuerst eine mögliche Aktion aus Einschätzung und Bestand. Danach prüft es jede vorgesehene Order gegen die Ausführungsregeln.
+Ein fester Workflow eignet sich für den PoC, weil Datenabruf, Prüfung und Ausführung dadurch reproduzierbar bleiben. Das Sprachmodell übernimmt die inhaltliche Aufgabe und liefert `einschaetzung`, `begruendung` und `beleg_ids`. Das Programm kontrolliert die Werte, prüft die IDs gegen die bereitgestellten Belege und wendet die folgende Zuordnung an. Liefert die Suche keine verwertbaren Belege, gilt die Beleglage als unklar.
 
 | Einschätzung | Keine Position im Depot | Bestehende Position |
 |---|---|---|
-| Positiv | Kaufen | Nachkaufen, sofern das Positionslimit es erlaubt |
+| Positiv | Kaufen | Nachkaufen, sofern zulässig |
 | Neutral oder unklar | Beobachten | Halten |
-| Negativ | Beobachten | Ganz oder teilweise verkaufen |
+| Negativ | Beobachten | Verkaufen, sofern zulässig |
 
-Eine Order ist nur zulässig, wenn aktuelle Pflichtdaten vorliegen, die Ordergrösse feststeht, die hinterlegten Risikolimits eingehalten sind und für dasselbe Signal keine offene Order besteht. Beim Kauf prüft das Programm auch das verfügbare Guthaben, beim Verkauf die verfügbare Stückzahl. Ist eine Prüfung negativ, bleibt die bestehende Position unverändert (**Halten**). Ohne Position bleibt die Aktie auf der Beobachtungsliste (**Beobachten**). Ist bereits der Depotbestand unbekannt, endet der Lauf mit dem technischen Status «Bestand unbekannt» und ohne Order. Die vier fachlichen Aktionen bleiben damit eindeutig.
+Vor der Übermittlung prüft das Programm die Kursaktualität, die konfigurierte Stückzahl und das Positionslimit, das verfügbare Guthaben oder den frei verkaufbaren Bestand sowie offene Orders für dieselbe Signal-ID. Ein Verkauf umfasst im PoC die ganze Position und setzt voraus, dass die gesamte Stückzahl frei verkaufbar ist. Bei fehlenden Pflichtdaten, ungültiger Modellausgabe oder abgelehnter Orderprüfung hält das Programm eine bestehende Position oder beobachtet den Titel bei leerem Depot. Bei unbekanntem Bestand endet der Lauf mit einem protokollierten technischen Status.
 
-Die geschätzten Fehlerkosten aus Teil 1 können später zur Bewertung der Entscheidungen dienen. CHF 500 geschätzter Verlust bei einem Fehlkauf ist kein festgelegtes Orderlimit. Positionslimit, Datenalter und Stückzahlregel für Kauf, Teilverkauf oder vollständigen Verkauf sind noch festzulegen.
+Bei einem zulässigen Auftrag vermerkt der Workflow vor dem Senden die Absicht mit einer stabilen Auftragskennung im Journal. Ist die Übermittlung unklar, gleicht der nächste Lauf zuerst diese Kennung mit dem Demokonto ab. Eine offene Order zählt beim Abgleich als Auftrag. Der Bestand ändert sich mit der bestätigten Ausführung. [Memory und Kontext](03_context_memory.md)
 
-### 4. Welche Tools führen die Aktionen aus?
-
-Marktdatenfunktionen und Quellen stammen aus Teil 2. Für das Demokonto, die Textsuche und das Journal schlagen wir ergänzende Schnittstellen vor.
+## Schnittstellen und Backtest
 
 | Schnittstelle | Aufgabe |
 |---|---|
-| `search_company(query)` | Ordnet US-Firmennamen über SEC EDGAR einem Ticker und einer Börse zu. |
-| `fetch_latest_quote(ticker, exchange)` | Liefert gemäss Teil 2 Kurs, Währung, Zeitstempel und Handelsstatus über Alpha Vantage. |
-| `fetch_historical_prices(ticker, exchange, start_date, end_date)` | Lädt historische Kurse und Volumen für den Backtest. Optional dient dieselbe Funktion zum Vergleich mit einem Marktindex. |
-| `fetch_latest_congress_trades(exchange)` | In Teil 2 vorgesehenes Zusatzsignal. Vor dem Einsatz Felder, US-Abdeckung und Veröffentlichungszeit im tatsächlichen Datenzugang prüfen. |
-| `get_portfolio_state(symbol)` | Liefert verfügbares Guthaben, verfügbare Stückzahl und offene Orders mit ihrem Status. |
-| `retrieve_evidence(symbol, as_of)` | Liefert bei Bedarf relevante Textabschnitte mit Beleg-ID, Quelle und Zeitpunkt. |
-| `submit_demo_order(symbol, side, quantity, signal_id)` | Übermittelt einen zulässigen Kauf oder Verkauf an das Demokonto und meldet Order-ID und Status zurück. |
-| `write_journal(entry)` | Speichert alle vier Aktionen. Bei Halten oder Beobachten genügt der Journaleintrag. |
+| `fetch_latest_quote(ticker, exchange)` | Liefert den letzten verfügbaren Alpha-Vantage-Kurs mit Zeitstempel und Währung. |
+| `get_portfolio_state(ticker)` | Liefert Guthaben, Bestand, frei verkaufbare Stückzahl und offene Orders. |
+| `retrieve_evidence(ticker, as_of)` | Liefert relevante Textausschnitte aus dem einzigen Nachrichtenfeed, mit Beleg-ID, Quelle und Veröffentlichungszeit. |
+| `submit_demo_order(ticker, side, quantity, signal_id)` | Übermittelt eine geprüfte Order mit stabiler Auftragskennung an das Demokonto. |
+| `write_journal(entry)` | Speichert Entscheide, Gründe und Orderstatus in SQLite. |
 
-**Dokumentenpfad für RAG.** Ein Importer zerlegt Nachrichten aus den vorgesehenen Feeds (Alpha Vantage, NZZ RSS als Kandidat) nach Absätzen und Unternehmensberichte nach Überschriften. Er speichert Ticker, Quelle, URL, Veröffentlichungszeit und bei Berichten den Berichtszeitraum. Die Suche filtert zuerst nach Unternehmen und Zeit und liefert dann relevante Textstellen. US-Berichte stammen im Konzept aus SEC EDGAR. Für Schweizer Titel sind die Investor-Relations-Seiten je Unternehmen zu prüfen.
+Der Backtest verwendet denselben Workflow mit historischen Eingaben und simulierter Orderausführung. Stückzahlen, Positionslimit, Gebühren, FX-Annahme und Marktreferenz sind in der Replay-Konfiguration beschrieben. Für die Demo sind die Broker-Anbindung beziehungsweise der Simulator, der konkrete Datenzugang und das Orderprofil vor dem ersten Lauf festzulegen. [Replay und Erfolgskriterien](05_evaluation.md#replay-und-erfolgskriterien)
 
-**Für die erste Demo offen:** Datenzugang und Aktualität für die gewählten US- und SMI-Titel, Umrechnung von USD in die Kontowährung CHF, Demobroker bzw. Simulator und konkrete Risikolimits. Yahoo Finance ist in Teil 2 als mögliche weitere Kursquelle genannt. UBS-Research, Literatur und Branchenindizes sind optionale Ergänzungen. Für den ersten Durchlauf reichen Kurs, Depotzustand und die für den Fall benötigten Belege.
+## Mögliche Erweiterungen
 
-Sind nach einer Übermittlung Bestätigung oder Order-ID unklar, gleicht der Bot den Auftrag anhand einer stabilen Auftragskennung beim Demobroker ab, bevor er erneut sendet.
-
-### 5. Was wird protokolliert?
-
-Das Journal verknüpft Lauf-ID, Signal-ID, Wertpapier, Zeitstempel, verwendeten Kurs, damaligen Bestand und Quellen mit der Modellausgabe, der Regelversion und der endgültigen Aktion. Der Bot hält auch den Grund für eine blockierte Order fest. Bei Käufen und Verkäufen ergänzt er Stückzahl, Auftragskennung, Orderstatus und später den tatsächlichen Ausführungskurs. API-Schlüssel, Passwörter und persönliche Kontodaten bleiben aus Journal und Prompt. SQLite ist ein Vorschlag für den lokalen Prototyp.
-
-**Beispiel:** Im Depot liegen 10 Aktien. Für dasselbe Signal ist ein Kauf von weiteren 5 Stück offen. Das Modell bewertet die Belege positiv. Die Regel erkennt die offene Order, der Bot protokolliert «Halten» mit dem Grund «Order für dieses Signal bereits offen». Die bestellten 5 Stück zählen erst nach Ausführung zum Bestand.
-
-### 6. Workflow oder Agent?
-
-Für den Prototyp wählen wir einen **Workflow mit Sprachmodell**. Das Programm legt die Reihenfolge von Datenabruf, Analyse, Prüfung, Ausführung und Protokoll fest. Der Bot kann im Demokonto selbstständig handeln. Das Modell übernimmt innerhalb dieses Ablaufs die inhaltliche Bewertung.
+- **Automatische Starts.** Zeitgesteuerte US-Läufe oder ereignisgesteuerte Starts aus einem Feed können den manuellen Start ergänzen. Bei grösserem Titeluniversum kann ein Orchestrator mehrere titelbezogene Worker koordinieren.
+- **Weitere Analyseeingaben.** Technische Analyse mit Alpha Vantage, Fundamentaldaten, zusätzliche Nachrichtenquellen, Markt- und Branchenindizes und US-Kongressgeschäfte können als eigene Datenadapter ergänzt werden. [Datenquellen und Erweiterungen](02_knowledge-data.md#mögliche-erweiterungen)
+- **Weitere Märkte und Orderarten.** SMI-Titel und weitere Handelsplätze erfordern zusätzliche Börsenkalender und Währungslogik. Teilverkäufe können später mit einer eigenen Stückzahlregel ergänzt werden.
+- **Erweiterter Modellkontext.** Frühere Journaleinträge oder Zusammenfassungen längerer Verläufe können dem Modell bei Folgeentscheiden zusätzlichen Kontext geben. [Memory-Erweiterungen](03_context_memory.md#mögliche-erweiterungen)

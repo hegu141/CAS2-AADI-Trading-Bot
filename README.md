@@ -1,6 +1,6 @@
 # Trading Agent Project
 
-This repository contains our course project work for a trading agent that evaluates stocks from the S&P 500 and SMI and recommends a trading action.
+This repository contains our course project work for a trading agent. The proof of concept evaluates five S&P 500 stocks and chooses a trading action in a demo account.
 
 ## Project boundary
 

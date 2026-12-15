@@ -4,14 +4,14 @@
 
 **Frage 1:** Welche eine Entscheidung trifft der Agent? Schreibt sie als Frage auf, die feste Antworten hat.
 
-Welche Handelsaktion soll der Trading-Agent selbstständig nach dem ausführlichen Analysieren einer Aktie (S&P 500 sowie SMI) durchführen: Kaufen, verkaufen, halten oder weiter beobachten?
+Soll der Trading-Agent eine der [fünf US-Aktien im PoC](05_evaluation.md#testaktien) nach der Analyse kaufen, verkaufen, halten oder weiter beobachten?
 
 
 **Frage 2:** Zwischen welchen Handlungen wählt er? Zählt alle auf. Es sollten zwei bis fünf sein.
 
 1. Aktie kaufen / Bestehende Position nachkaufen
 
-2. Bestehende Aktie ganz oder teilweise verkaufen
+2. Bestehende Position verkaufen. Teilverkäufe sind eine mögliche Erweiterung.
 
 3. Bestehende Aktie unverändert halten
 

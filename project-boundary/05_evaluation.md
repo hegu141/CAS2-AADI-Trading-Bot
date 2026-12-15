@@ -30,7 +30,7 @@ leitet dann daraus eine der vier Handelsoptionen ab:
 
 ## Entscheidungen
 1. BUY:  Aktie kaufen / Bestehende Position nachkaufen
-2. SELL: Bestehende Aktie ganz oder teilweise verkaufen
+2. SELL: Bestehende Position vollständig verkaufen
 3. HOLD: Bestehende Aktie unverändert halten
 4. NONE: Aktie beobachten und auf einen besseren Einstiegspunkt warten → keine Aktion durchführen
 
@@ -58,6 +58,8 @@ Folgende Kennzahlen werden gegenübergestellt:
 ## Zehn Golden Test Cases für den historischen Backtest
 
 Die Ausgangsidee pro Fall ist eine Hypothese. Die Marktreferenz ergibt sich aus den historischen Kursen nach dem Entscheid und einer einheitlichen Kostenschwelle. Der Backtest bewertet zusätzlich, ob der Bot die verfügbaren Belege korrekt verwendet und die Orderregeln einhält.
+
+Für die Auswertung des PoC-Kerns zählen G01, G02, G04, G05, G06, G07, G09 und G10. G03 und G08 prüfen zusätzliche Eingaben für Fundamentalanalyse und Kursmomentum. Der Replay injiziert dafür die definierten Testwerte. Für diese beiden Erweiterungsfälle wird ein eigener Wert pro 100 Entscheidungen ausgewiesen. Ein Lauf über alle zehn Fälle enthält den Kern und beide Erweiterungen. [PoC-Umfang und Erweiterungen](04_architecture.md)
 
 ### Replay und Erfolgskriterien
 

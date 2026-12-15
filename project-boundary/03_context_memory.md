@@ -1,46 +1,17 @@
 # Memory & Context beim Trading-Bot
 
-## 1. Was muss der Bot innerhalb einer Aufgabe behalten?
+## Kontext pro Entscheid
 
-Im Kurzzeitgedächtnis hält der Bot den Stand der laufenden Entscheidung fest. Dazu gehören das Wertpapier, das Signal, der letzte abgefragte Kurs samt Zeitstempel, die Depotposition und der Status bereits erteilter Orders.
+Der Workflow liest für den gewählten Titel den letzten verfügbaren Kurs samt Zeitstempel, den aktuellen Depotbestand mit freiem Guthaben und die offenen Orders aus dem Demokonto. Aus einem Nachrichtenfeed lädt die RAG-Suche kurze Belege mit ID, Quelle und Veröffentlichungszeit. Das Modell erhält den Handelsauftrag und diesen Entscheidungskontext. Es gibt seine Einschätzung, eine kurze Begründung und die verwendeten Beleg-IDs zurück. Der Programmcode prüft eine mögliche Order anhand des Depotzustands und der festen Orderregeln. [Datenquellen](02_knowledge-data.md#daten-für-den-poc)
 
-Im Beispiel meldet der Broker 10 Stück im Depot und eine offene Kauforder für weitere 5 Stück. Der Bot muss beides auseinanderhalten. Die 5 bestellten Stück sind noch kein Bestand. Die offene Order deckt das Signal aber bereits ab.
+## SQLite-Journal
 
-## 2. Was soll der Bot am nächsten Handelstag noch wissen?
+Jeder Lauf speichert Zeit, Ticker, Signal-ID, Aktion und Begründung. Bei Orders trägt das Journal zusätzlich Order-ID, Stückzahl und Status ein und aktualisiert den Status anhand der Broker-Rückmeldung. Bei Halten oder Beobachten ohne neue Order vermerkt das Journal den Grund sowie gegebenenfalls die bereits offene Order. Die verwendeten Beleg-IDs machen den Entscheid nachvollziehbar.
 
-Als Langzeitgedächtnis schlagen wir ein Handelsjournal in SQLite vor. Pro Entscheidung hält der Bot Zeitpunkt, Wertpapier, Signal, gewählte Aktion und eine kurze Begründung fest. Erteilt er eine Order, verknüpft er den Eintrag mit ihrer ID und ergänzt später, ob und zu welchem Kurs sie ausgeführt wurde.
+Der nächste Lauf lädt Kurs, Depot und offene Orders frisch. Das Journal verknüpft eine bereits erteilte Order mit ihrem Signal, damit ein erneuter Lauf denselben Kauf oder Verkauf nicht nochmals auslöst. Zugangsdaten und persönliche Kontodaten bleiben in der Broker-Anbindung und ausserhalb von Prompt und Journal.
 
-Auch «keine weitere Order» ist ein sinnvoller Eintrag. So lässt sich später nachvollziehen, ob der Bot ein Signal übersehen oder bewusst auf eine zweite Order verzichtet hat.
+**Beispiel.** Das Demokonto meldet 10 Aktien und eine offene Kauforder über 5 weitere Stück zum gleichen Signal. Der Bot hält und protokolliert den Duplikatgrund. Erst nach vollständig bestätigter Ausführung meldet das Demokonto 15 Aktien als Bestand.
 
-## 3. Welche Informationen gehören in den Prompt?
+## Mögliche Erweiterungen
 
-In jedem Prompt stehen die Rolle des Bots, der Handelsauftrag und die geltenden Risikolimits. Für unser Beispiel ergänzen wir eine konkrete Regel: «Liegt für dasselbe Signal bereits eine offene Order vor, erteile keine zweite.»
-
-Bei Bedarf kommen die Daten für genau diesen Entscheid hinzu. Hier genügen die aktuelle Position und die offene Order mit Bezug zum Signal. Hängt das Signal von einer Meldung ab, kann der Bot zusätzlich die relevante Textstelle mit Quelle und Zeitpunkt laden.
-
-## Wie der Bot seinen Kontext zusammenstellt
-
-```mermaid
-flowchart TD
-    K["Kurzzeitgedächtnis: Signal, Kurs mit Zeitstempel, Position und offene Orders"] --> L{"Verlauf zu lang?"}
-    L -->|Ja| S["Ältere Analysen und offene Fragen zusammenfassen"]
-    L -->|Nein| V["Relevante Schritte im Wortlaut behalten"]
-    J["Langzeitgedächtnis: Entscheidungen, Begründungen und Trades im SQLite-Journal"] --> B["Bei Bedarf passende Journaleinträge abrufen"]
-    T["Relevante Textstellen und aktuelle Toolergebnisse"] -->|Bei Bedarf| P["Prompt für den nächsten Schritt"]
-    F["Rolle, Handelsauftrag und Risikolimits"] -->|Immer| P
-    S --> P
-    V --> P
-    B --> P
-```
-
-**Für alle Schritte gilt:** API-Schlüssel, Passwörter und persönliche Kontodaten bleiben aus Prompt, Journal und Protokollen.
-
-## 4. Welche Daten darf der Bot nicht speichern?
-
-Passwörter, API-Schlüssel und persönliche Kontodaten gehören weder in den Prompt noch ins Handelsjournal oder in technische Protokolle. Für den Brokerzugriff verwendet das angebundene Tool den Schlüssel separat. Das Sprachmodell erhält nur die für die Entscheidung benötigten Angaben, etwa Stückzahl und Orderstatus.
-
-## 5. Was passiert bei einem langen Verlauf?
-
-Ältere Analysen fasst der Bot mit Signal, Entscheidung, Begründung und offenen Punkten zusammen. Die ursprünglichen Entscheidungen bleiben im Handelsjournal nachvollziehbar. Vor der nächsten Entscheidung fragt er veränderliche Werte wie Kurs, Position und offene Orders erneut ab.
-
-Wurde die Kauforder inzwischen vollständig ausgeführt, meldet der Broker bei sonst unverändertem Depot jetzt 15 Stück. Die Zusammenfassung erklärt, warum der Bot damals abgewartet hat. Die neue Abfrage zeigt, worüber er heute entscheidet.
+Ein späterer Workflow kann begründete frühere Entscheidungen gezielt als Kontext laden oder längere Verläufe zusammenfassen. Historische Begründungen geben dem Modell Kontext. Der aktuelle Depot- und Orderstatus stammt weiterhin aus dem Demokonto.
