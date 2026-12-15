@@ -11,4 +11,5 @@ The project-boundary folder documents the agent's decision, data sources, memory
 - [Knowledge and data](project-boundary/02_knowledge-data.md)
 - [Memory and context](project-boundary/03_context_memory.md)
 - [Architecture](project-boundary/04_architecture.md)
+- [Rulebook and thresholds](project-boundary/08_rulebook.md)
 - [Evaluation](project-boundary/05_evaluation.md)

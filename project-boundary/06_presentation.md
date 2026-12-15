@@ -45,6 +45,6 @@
 
 ## 6. Demo und Erweiterungen
 
-- Für die Demo sind Demobroker oder Simulator, Datenzugang und Orderprofil zu bestätigen.
+- Das [Regelbuch](08_rulebook.md) definiert das Orderprofil und seine Schwellenwerte. Für die Demo sind Demobroker oder Simulator und Datenzugang zu bestätigen.
 - Als Erweiterungen sind technische Analyse mit Alpha Vantage, weitere Datenquellen und Märkte sowie zeit- oder ereignisgesteuerte Läufe möglich. Bei grösserem Titeluniversum kann ein Orchestrator titelbezogene Worker koordinieren. [Architektur und Erweiterungen](04_architecture.md#mögliche-erweiterungen)
 

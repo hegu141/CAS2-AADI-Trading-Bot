@@ -18,7 +18,7 @@ Ein fester Workflow eignet sich für den PoC, weil Datenabruf, Prüfung und Ausf
 | Neutral oder unklar | Beobachten | Halten |
 | Negativ | Beobachten | Verkaufen, sofern zulässig |
 
-Vor der Übermittlung prüft das Programm die Kursaktualität, die konfigurierte Stückzahl und das Positionslimit, das verfügbare Guthaben oder den frei verkaufbaren Bestand sowie offene Orders für dieselbe Signal-ID. Ein Verkauf umfasst im PoC die ganze Position und setzt voraus, dass die gesamte Stückzahl frei verkaufbar ist. Bei fehlenden Pflichtdaten, ungültiger Modellausgabe oder abgelehnter Orderprüfung hält das Programm eine bestehende Position oder beobachtet den Titel bei leerem Depot. Bei unbekanntem Bestand endet der Lauf mit einem protokollierten technischen Status.
+Vor der Übermittlung prüft das Programm Daten, Zeitfenster, offene Orders, Stückzahl und Deckung in fester Reihenfolge. Das Regelbuch definiert die Kriterien für die Einschätzung, die numerischen Schwellen und das Verhalten bei abgelehnter Orderprüfung. Bei unbekanntem Bestand endet der Lauf mit einem protokollierten technischen Status. [Regelbuch und Schwellenwerte](08_rulebook.md)
 
 Bei einem zulässigen Auftrag vermerkt der Workflow vor dem Senden die Absicht mit einer stabilen Auftragskennung im Journal. Ist die Übermittlung unklar, gleicht der nächste Lauf zuerst diese Kennung mit dem Demokonto ab. Eine offene Order zählt beim Abgleich als Auftrag. Der Bestand ändert sich mit der bestätigten Ausführung. [Memory und Kontext](03_context_memory.md)
 
@@ -32,7 +32,7 @@ Bei einem zulässigen Auftrag vermerkt der Workflow vor dem Senden die Absicht m
 | `submit_demo_order(ticker, side, quantity, signal_id)` | Übermittelt eine geprüfte Order mit stabiler Auftragskennung an das Demokonto. |
 | `write_journal(entry)` | Speichert Entscheide, Gründe und Orderstatus in SQLite. |
 
-Der Backtest verwendet denselben Workflow mit historischen Eingaben und simulierter Orderausführung. Stückzahlen, Positionslimit, Gebühren, FX-Annahme und Marktreferenz sind in der Replay-Konfiguration beschrieben. Für die Demo sind die Broker-Anbindung beziehungsweise der Simulator, der konkrete Datenzugang und das Orderprofil vor dem ersten Lauf festzulegen. [Replay und Erfolgskriterien](05_evaluation.md#replay-und-erfolgskriterien)
+Der Backtest verwendet denselben Workflow mit historischen Eingaben und simulierter Orderausführung. Das Regelbuch definiert das Orderprofil und die Replay-Konfiguration die historische Marktreferenz. Für den ersten Demo-Lauf sind Broker beziehungsweise Simulator und Datenzugang zu bestätigen. [Replay und Erfolgskriterien](05_evaluation.md#replay-und-erfolgskriterien)
 
 ## Mögliche Erweiterungen
 
